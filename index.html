@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>돌키우기 클래식 버그 제보</title>
+  <title>?뚰궎?곌린 ?대옒??踰꾧렇 ?쒕낫</title>
   <style>
     :root { --bg:#ffffff; --border:#e0e2e7; --text:#1f1f1f; --muted:#5f6368; --accent:#0b57d0; }
     * { box-sizing:border-box; }
@@ -33,35 +33,35 @@
 <body>
   <div class="wrap">
     <header>
-      <button id="backBtn" class="icon-btn" type="button" aria-label="뒤로가기">
+      <button id="backBtn" class="icon-btn" type="button" aria-label="?ㅻ줈媛湲?>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
       </button>
       <div class="actions">
-        <label class="icon-btn" for="files" aria-label="사진 및 동영상 첨부" title="사진/동영상 첨부">
+        <label class="icon-btn" for="files" aria-label="?ъ쭊 諛??숈쁺??泥⑤?" title="?ъ쭊/?숈쁺??泥⑤?">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </label>
         <input id="files" type="file" accept="image/*,video/*" multiple />
-        <button id="sendBtn" class="icon-btn" type="button" aria-label="보내기" title="보내기">
+        <button id="sendBtn" class="icon-btn" type="button" aria-label="蹂대궡湲? title="蹂대궡湲?>
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </div>
     </header>
 
     <div class="field-row">
-      <span class="field-label">보낸사람</span>
+      <span class="field-label">蹂대궦?щ엺</span>
       <span id="senderVal" class="sender-val"></span>
       <span id="senderSub" class="sender-sub"></span>
     </div>
 
     <div class="field-row">
-      <span class="field-label">게시판</span>
-      <select id="category" class="category-select" aria-label="게시판 선택">
-        <option value="버그제보">버그제보</option>
-        <option value="건의사항(불편신고)">건의사항(불편신고)</option>
+      <span class="field-label">寃뚯떆??/span>
+      <select id="category" class="category-select" aria-label="寃뚯떆???좏깮">
+        <option value="踰꾧렇?쒕낫">踰꾧렇?쒕낫</option>
+        <option value="嫄댁쓽?ы빆(遺덊렪?좉퀬)">嫄댁쓽?ы빆(遺덊렪?좉퀬)</option>
       </select>
     </div>
 
-    <textarea id="body" maxlength="4000" placeholder="버그 내용 작성"></textarea>
+    <textarea id="body" maxlength="4000" placeholder="踰꾧렇 ?댁슜 ?묒꽦"></textarea>
 
     <div id="chips" class="chips"></div>
     <div id="status" class="status"></div>
@@ -70,13 +70,13 @@
     const q = new URLSearchParams(location.search);
     const API = (q.get('api') || 'https://dvngzekppepnmsbzveqo.supabase.co').replace(/\/$/, '');
     const KEY = q.get('key') || '';
-    const nick = q.get('nick') || '플레이어';
+    const nick = q.get('nick') || '?뚮젅?댁뼱';
     const ver = q.get('ver') || '';
     const platform = q.get('platform') || '';
     const mapId = parseInt(q.get('map') || '0', 10) || 0;
 
     document.getElementById('senderVal').textContent = nick;
-    document.getElementById('senderSub').textContent = [ver ? `v${ver}` : '', platform, mapId ? `맵 ${mapId}` : ''].filter(Boolean).join(' · ');
+    document.getElementById('senderSub').textContent = [ver ? `v${ver}` : '', platform, mapId ? `留?${mapId}` : ''].filter(Boolean).join(' 쨌 ');
 
     document.getElementById('backBtn').onclick = () => {
       if (history.length > 1) history.back();
@@ -104,21 +104,44 @@
         chip.appendChild(name);
         const rm = document.createElement('button');
         rm.type = 'button';
-        rm.textContent = '×';
+        rm.textContent = '횞';
         rm.onclick = () => { selectedFiles.splice(idx, 1); renderChips(); };
         chip.appendChild(rm);
         chipsEl.appendChild(chip);
       });
     }
 
-    filesInput.addEventListener('change', () => {
-      for (const f of filesInput.files) {
+    function addFiles(list) {
+      for (const f of list) {
         if (selectedFiles.length >= 5) break;
         if (f.size > 52428800) { showStatus('50MB 이하 파일만 첨부할 수 있습니다.', true); continue; }
         selectedFiles.push(f);
       }
-      filesInput.value = '';
       renderChips();
+    }
+
+    filesInput.addEventListener('change', () => {
+      addFiles(filesInput.files);
+      filesInput.value = '';
+    });
+
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const pasted = [];
+      for (const item of items) {
+        if (item.kind === 'file' && (item.type.startsWith('image/') || item.type.startsWith('video/'))) {
+          const f = item.getAsFile();
+          if (f) pasted.push(new File([f], f.name || ('capture_' + Date.now() + '.png'), { type: f.type || 'image/png' }));
+        }
+      }
+      if (pasted.length) { addFiles(pasted); showStatus('클립보드 이미지가 첨부되었습니다.', false); }
+    });
+
+    document.addEventListener('dragover', (e) => { e.preventDefault(); });
+    document.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
     });
 
     function showStatus(msg, isErr) {
@@ -129,17 +152,17 @@
     const categoryEl = document.getElementById('category');
     const bodyEl = document.getElementById('body');
     categoryEl.addEventListener('change', () => {
-      bodyEl.placeholder = categoryEl.value === '버그제보' ? '버그 내용 작성' : '건의·불편 사항 작성';
+      bodyEl.placeholder = categoryEl.value === '踰꾧렇?쒕낫' ? '踰꾧렇 ?댁슜 ?묒꽦' : '嫄댁쓽쨌遺덊렪 ?ы빆 ?묒꽦';
     });
 
     sendBtn.addEventListener('click', async () => {
       const category = categoryEl.value;
       const title = `[${category}]`;
       const body = bodyEl.value.trim();
-      if (!body) { showStatus('내용을 입력해 주세요.', true); return; }
-      if (!KEY) { showStatus('게임 내 우측 상단 버그 제보 아이콘을 통해 열어 주세요.', true); return; }
+      if (!body) { showStatus('?댁슜???낅젰??二쇱꽭??', true); return; }
+      if (!KEY) { showStatus('寃뚯엫 ???곗륫 ?곷떒 踰꾧렇 ?쒕낫 ?꾩씠肄섏쓣 ?듯빐 ?댁뼱 二쇱꽭??', true); return; }
       sendBtn.disabled = true;
-      showStatus('전송 중...', false);
+      showStatus('?꾩넚 以?..', false);
       try {
         const mediaUrls = [];
         for (const file of selectedFiles) {
@@ -150,7 +173,7 @@
             headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': file.type || 'application/octet-stream' },
             body: file
           });
-          if (!up.ok) throw new Error('첨부 파일 업로드 실패 (' + up.status + ')');
+          if (!up.ok) throw new Error('泥⑤? ?뚯씪 ?낅줈???ㅽ뙣 (' + up.status + ')');
           mediaUrls.push(`${API}/storage/v1/object/public/bug-reports/${path}`);
         }
         const res = await fetch(`${API}/rest/v1/rpc/growstone_submit_bug_report`, {
@@ -158,14 +181,14 @@
           headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p: { nickname: nick, app_version: ver, platform, map_id: mapId, title, body, media_urls: mediaUrls } })
         });
-        if (!res.ok) throw new Error('제보 전송 실패 (' + res.status + ')');
+        if (!res.ok) throw new Error('?쒕낫 ?꾩넚 ?ㅽ뙣 (' + res.status + ')');
         const data = await res.json();
         bodyEl.value = '';
         selectedFiles = [];
         renderChips();
-        showStatus(`${category}(#${data.id})가 접수되었습니다! 감사합니다.`, false);
+        showStatus(`${category}(#${data.id})媛 ?묒닔?섏뿀?듬땲?? 媛먯궗?⑸땲??`, false);
       } catch (e) {
-        showStatus(e.message || '전송 중 오류가 발생했습니다.', true);
+        showStatus(e.message || '?꾩넚 以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.', true);
       } finally {
         sendBtn.disabled = false;
       }
