@@ -18,8 +18,7 @@
     .field-label { color:var(--muted); white-space:nowrap; min-width:58px; }
     .sender-val { color:var(--text); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sender-sub { color:var(--muted); font-size:12px; margin-left:auto; white-space:nowrap; }
-    .title-row { padding:0 18px; border-bottom:1px solid var(--border); }
-    input[type=text] { width:100%; border:0; outline:0; padding:15px 0; font-size:16px; color:var(--text); background:transparent; }
+    .category-select { width:100%; border:0; outline:0; font-size:15px; font-weight:500; color:var(--text); background:transparent; cursor:pointer; font-family:inherit; padding:2px 0; }
     textarea { width:100%; border:0; outline:0; padding:16px 18px; font-size:16px; line-height:1.6; min-height:260px; resize:none; flex:1; font-family:inherit; color:var(--text); }
     .chips { display:flex; flex-wrap:wrap; gap:8px; padding:8px 18px 16px; }
     .chip { display:flex; align-items:center; gap:8px; background:#f1f3f4; border:1px solid var(--border); border-radius:10px; padding:6px 10px; font-size:12px; max-width:100%; }
@@ -54,8 +53,12 @@
       <span id="senderSub" class="sender-sub"></span>
     </div>
 
-    <div class="title-row">
-      <input id="title" type="text" maxlength="200" placeholder="제목" />
+    <div class="field-row">
+      <span class="field-label">게시판</span>
+      <select id="category" class="category-select" aria-label="게시판 선택">
+        <option value="버그제보">버그제보</option>
+        <option value="건의사항(불편신고)">건의사항(불편신고)</option>
+      </select>
     </div>
 
     <textarea id="body" maxlength="4000" placeholder="버그 내용 작성"></textarea>
@@ -123,10 +126,17 @@
       statusEl.className = 'status ' + (isErr ? 'err' : 'ok');
     }
 
+    const categoryEl = document.getElementById('category');
+    const bodyEl = document.getElementById('body');
+    categoryEl.addEventListener('change', () => {
+      bodyEl.placeholder = categoryEl.value === '버그제보' ? '버그 내용 작성' : '건의·불편 사항 작성';
+    });
+
     sendBtn.addEventListener('click', async () => {
-      const title = document.getElementById('title').value.trim();
-      const body = document.getElementById('body').value.trim();
-      if (!title && !body) { showStatus('제목이나 내용을 입력해 주세요.', true); return; }
+      const category = categoryEl.value;
+      const title = `[${category}]`;
+      const body = bodyEl.value.trim();
+      if (!body) { showStatus('내용을 입력해 주세요.', true); return; }
       if (!KEY) { showStatus('게임 내 우측 상단 버그 제보 아이콘을 통해 열어 주세요.', true); return; }
       sendBtn.disabled = true;
       showStatus('전송 중...', false);
@@ -150,11 +160,10 @@
         });
         if (!res.ok) throw new Error('제보 전송 실패 (' + res.status + ')');
         const data = await res.json();
-        document.getElementById('title').value = '';
-        document.getElementById('body').value = '';
+        bodyEl.value = '';
         selectedFiles = [];
         renderChips();
-        showStatus(`버그 제보(#${data.id})가 접수되었습니다! 감사합니다.`, false);
+        showStatus(`${category}(#${data.id})가 접수되었습니다! 감사합니다.`, false);
       } catch (e) {
         showStatus(e.message || '전송 중 오류가 발생했습니다.', true);
       } finally {
