@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>?뚰궎?곌린 ?대옒??踰꾧렇 ?쒕낫</title>
+  <title>돌키우기 클래식 버그 제보 · 건의</title>
   <style>
     :root { --bg:#ffffff; --border:#e0e2e7; --text:#1f1f1f; --muted:#5f6368; --accent:#0b57d0; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--text); }
     .wrap { max-width:640px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; background:var(--bg); }
-    header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; position:sticky; top:0; background:var(--bg); z-index:2; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; position:sticky; top:0; background:var(--bg); z-index:2; border-bottom:1px solid var(--border); }
     .icon-btn { background:transparent; border:0; padding:8px; border-radius:50%; color:#444746; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
     .icon-btn:active { background:#f1f3f4; }
     .icon-btn:disabled { opacity:.4; cursor:not-allowed; }
     .actions { display:flex; align-items:center; gap:6px; }
+    .tabs { display:flex; border-bottom:1px solid var(--border); background:#fafafa; }
+    .tab-btn { flex:1; border:0; background:transparent; padding:12px 8px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; font-family:inherit; }
+    .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); background:#fff; }
+    .panel { display:none; flex:1; flex-direction:column; }
+    .panel.active { display:flex; }
     .field-row { display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--border); font-size:15px; }
     .field-label { color:var(--muted); white-space:nowrap; min-width:58px; }
     .sender-val { color:var(--text); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sender-sub { color:var(--muted); font-size:12px; margin-left:auto; white-space:nowrap; }
     .category-select { width:100%; border:0; outline:0; font-size:15px; font-weight:500; color:var(--text); background:transparent; cursor:pointer; font-family:inherit; padding:2px 0; }
-    textarea { width:100%; border:0; outline:0; padding:16px 18px; font-size:16px; line-height:1.6; min-height:260px; resize:none; flex:1; font-family:inherit; color:var(--text); }
+    textarea { width:100%; border:0; outline:0; padding:16px 18px; font-size:16px; line-height:1.6; min-height:240px; resize:none; flex:1; font-family:inherit; color:var(--text); }
     .chips { display:flex; flex-wrap:wrap; gap:8px; padding:8px 18px 16px; }
     .chip { display:flex; align-items:center; gap:8px; background:#f1f3f4; border:1px solid var(--border); border-radius:10px; padding:6px 10px; font-size:12px; max-width:100%; }
     .chip img { width:40px; height:40px; object-fit:cover; border-radius:6px; }
@@ -28,66 +33,183 @@
     .status.ok { display:block; background:#e6f4ea; color:#137333; }
     .status.err { display:block; background:#fce8e6; color:#c5221f; }
     #files { display:none; }
+    .history-list { padding:14px 16px; display:flex; flex-direction:column; gap:12px; }
+    .card { border:1px solid var(--border); border-radius:12px; padding:14px; background:#fff; }
+    .card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .card-title { font-size:14px; font-weight:600; color:var(--text); }
+    .badge { font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+    .badge.open { background:#e8f0fe; color:#1967d2; }
+    .badge.in_progress { background:#fef7e0; color:#b06000; }
+    .badge.resolved { background:#e6f4ea; color:#137333; }
+    .badge.rejected, .badge.wontfix { background:#fce8e6; color:#c5221f; }
+    .badge.answered { background:#f3e8fd; color:#7627bb; }
+    .card-body { font-size:14px; line-height:1.5; color:#3c4043; white-space:pre-wrap; word-break:break-word; }
+    .card-note { margin-top:10px; padding:10px 12px; border-radius:8px; background:#f8f9fa; border-left:3px solid var(--accent); font-size:13px; color:#1f1f1f; white-space:pre-wrap; }
+    .card-date { margin-top:8px; font-size:11px; color:var(--muted); }
+    .empty { text-align:center; color:var(--muted); padding:48px 16px; font-size:14px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <button id="backBtn" class="icon-btn" type="button" aria-label="?ㅻ줈媛湲?>
+      <button id="backBtn" class="icon-btn" type="button" aria-label="뒤로가기">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
       </button>
-      <div class="actions">
-        <label class="icon-btn" for="files" aria-label="?ъ쭊 諛??숈쁺??泥⑤?" title="?ъ쭊/?숈쁺??泥⑤?">
+      <div class="actions" id="composeActions">
+        <label class="icon-btn" for="files" aria-label="사진 및 동영상 첨부" title="사진/동영상 첨부">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </label>
         <input id="files" type="file" accept="image/*,video/*" multiple />
-        <button id="sendBtn" class="icon-btn" type="button" aria-label="蹂대궡湲? title="蹂대궡湲?>
+        <button id="sendBtn" class="icon-btn" type="button" aria-label="보내기" title="보내기">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </div>
     </header>
 
-    <div class="field-row">
-      <span class="field-label">蹂대궦?щ엺</span>
-      <span id="senderVal" class="sender-val"></span>
-      <span id="senderSub" class="sender-sub"></span>
+    <div class="tabs">
+      <button id="tabCompose" class="tab-btn active" type="button">문의 작성</button>
+      <button id="tabHistory" class="tab-btn" type="button">내 문의 내역</button>
     </div>
 
-    <div class="field-row">
-      <span class="field-label">寃뚯떆??/span>
-      <select id="category" class="category-select" aria-label="寃뚯떆???좏깮">
-        <option value="踰꾧렇?쒕낫">踰꾧렇?쒕낫</option>
-        <option value="嫄댁쓽?ы빆(遺덊렪?좉퀬)">嫄댁쓽?ы빆(遺덊렪?좉퀬)</option>
-      </select>
+    <div id="panelCompose" class="panel active">
+      <div class="field-row">
+        <span class="field-label">보낸사람</span>
+        <span id="senderVal" class="sender-val"></span>
+        <span id="senderSub" class="sender-sub"></span>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">게시판</span>
+        <select id="category" class="category-select" aria-label="게시판 선택">
+          <option value="버그제보">버그제보</option>
+          <option value="건의사항(불편신고)">건의사항(불편신고)</option>
+        </select>
+      </div>
+
+      <textarea id="body" maxlength="4000" placeholder="버그 내용 작성 (PC에서 Ctrl+V로 캡처 붙여넣기 가능)"></textarea>
+
+      <div id="chips" class="chips"></div>
+      <div id="status" class="status"></div>
     </div>
 
-    <textarea id="body" maxlength="4000" placeholder="踰꾧렇 ?댁슜 ?묒꽦"></textarea>
-
-    <div id="chips" class="chips"></div>
-    <div id="status" class="status"></div>
+    <div id="panelHistory" class="panel">
+      <div id="historyList" class="history-list"></div>
+    </div>
   </div>
   <script>
     const q = new URLSearchParams(location.search);
     const API = (q.get('api') || 'https://dvngzekppepnmsbzveqo.supabase.co').replace(/\/$/, '');
     const KEY = q.get('key') || '';
-    const nick = q.get('nick') || '?뚮젅?댁뼱';
+    const nick = q.get('nick') || '플레이어';
     const ver = q.get('ver') || '';
     const platform = q.get('platform') || '';
     const mapId = parseInt(q.get('map') || '0', 10) || 0;
 
     document.getElementById('senderVal').textContent = nick;
-    document.getElementById('senderSub').textContent = [ver ? `v${ver}` : '', platform, mapId ? `留?${mapId}` : ''].filter(Boolean).join(' 쨌 ');
+    document.getElementById('senderSub').textContent = [ver ? `v${ver}` : '', platform, mapId ? `맵 ${mapId}` : ''].filter(Boolean).join(' · ');
 
     document.getElementById('backBtn').onclick = () => {
       if (history.length > 1) history.back();
       else window.close();
     };
 
+    const tabCompose = document.getElementById('tabCompose');
+    const tabHistory = document.getElementById('tabHistory');
+    const panelCompose = document.getElementById('panelCompose');
+    const panelHistory = document.getElementById('panelHistory');
+    const composeActions = document.getElementById('composeActions');
+    const historyList = document.getElementById('historyList');
+
+    function switchTab(which) {
+      const isCompose = which === 'compose';
+      tabCompose.classList.toggle('active', isCompose);
+      tabHistory.classList.toggle('active', !isCompose);
+      panelCompose.classList.toggle('active', isCompose);
+      panelHistory.classList.toggle('active', !isCompose);
+      composeActions.style.visibility = isCompose ? 'visible' : 'hidden';
+      if (!isCompose) loadHistory();
+    }
+    tabCompose.onclick = () => switchTab('compose');
+    tabHistory.onclick = () => switchTab('history');
+
+    const STATUS_LABELS = {
+      open: '접수됨',
+      in_progress: '조치 중',
+      resolved: '수정 완료',
+      answered: '답변 완료',
+      rejected: '반려',
+      wontfix: '반려'
+    };
+
+    async function loadHistory() {
+      if (!KEY) { historyList.innerHTML = '<div class="empty">게임 내 아이콘을 통해 열어 주세요.</div>'; return; }
+      historyList.innerHTML = '<div class="empty">불러오는 중...</div>';
+      try {
+        const res = await fetch(`${API}/rest/v1/rpc/growstone_my_bug_reports`, {
+          method: 'POST',
+          headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p: { nickname: nick } })
+        });
+        if (!res.ok) throw new Error('조회 실패 (' + res.status + ')');
+        const rows = await res.json();
+        if (!rows || !rows.length) {
+          historyList.innerHTML = '<div class="empty">접수한 문의 내역이 없습니다.</div>';
+          return;
+        }
+        historyList.innerHTML = '';
+        for (const r of rows) {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const top = document.createElement('div');
+          top.className = 'card-top';
+          const t = document.createElement('div');
+          t.className = 'card-title';
+          t.textContent = `#${r.id} ${r.title || ''}`;
+          const b = document.createElement('span');
+          const st = r.status || 'open';
+          b.className = 'badge ' + st;
+          b.textContent = STATUS_LABELS[st] || st;
+          top.appendChild(t);
+          top.appendChild(b);
+          card.appendChild(top);
+
+          const body = document.createElement('div');
+          body.className = 'card-body';
+          body.textContent = r.body || '';
+          card.appendChild(body);
+
+          if (r.admin_note) {
+            const note = document.createElement('div');
+            note.className = 'card-note';
+            note.textContent = '운영자 안내: ' + r.admin_note;
+            card.appendChild(note);
+          }
+
+          const dt = document.createElement('div');
+          dt.className = 'card-date';
+          dt.textContent = r.created_at ? new Date(r.created_at).toLocaleString('ko-KR') : '';
+          card.appendChild(dt);
+
+          historyList.appendChild(card);
+        }
+      } catch (e) {
+        historyList.innerHTML = '<div class="empty">내역을 불러오지 못했습니다.</div>';
+      }
+    }
+
     const filesInput = document.getElementById('files');
     const chipsEl = document.getElementById('chips');
     const statusEl = document.getElementById('status');
     const sendBtn = document.getElementById('sendBtn');
+    const categoryEl = document.getElementById('category');
+    const bodyEl = document.getElementById('body');
     let selectedFiles = [];
+
+    categoryEl.addEventListener('change', () => {
+      bodyEl.placeholder = categoryEl.value === '버그제보'
+        ? '버그 내용 작성 (PC에서 Ctrl+V로 캡처 붙여넣기 가능)'
+        : '건의·불편 사항 작성 (PC에서 Ctrl+V로 캡처 붙여넣기 가능)';
+    });
 
     function renderChips() {
       chipsEl.innerHTML = '';
@@ -104,7 +226,7 @@
         chip.appendChild(name);
         const rm = document.createElement('button');
         rm.type = 'button';
-        rm.textContent = '횞';
+        rm.textContent = '×';
         rm.onclick = () => { selectedFiles.splice(idx, 1); renderChips(); };
         chip.appendChild(rm);
         chipsEl.appendChild(chip);
@@ -149,20 +271,14 @@
       statusEl.className = 'status ' + (isErr ? 'err' : 'ok');
     }
 
-    const categoryEl = document.getElementById('category');
-    const bodyEl = document.getElementById('body');
-    categoryEl.addEventListener('change', () => {
-      bodyEl.placeholder = categoryEl.value === '踰꾧렇?쒕낫' ? '踰꾧렇 ?댁슜 ?묒꽦' : '嫄댁쓽쨌遺덊렪 ?ы빆 ?묒꽦';
-    });
-
     sendBtn.addEventListener('click', async () => {
       const category = categoryEl.value;
       const title = `[${category}]`;
       const body = bodyEl.value.trim();
-      if (!body) { showStatus('?댁슜???낅젰??二쇱꽭??', true); return; }
-      if (!KEY) { showStatus('寃뚯엫 ???곗륫 ?곷떒 踰꾧렇 ?쒕낫 ?꾩씠肄섏쓣 ?듯빐 ?댁뼱 二쇱꽭??', true); return; }
+      if (!body) { showStatus('내용을 입력해 주세요.', true); return; }
+      if (!KEY) { showStatus('게임 내 우측 상단 버그 제보 아이콘을 통해 열어 주세요.', true); return; }
       sendBtn.disabled = true;
-      showStatus('?꾩넚 以?..', false);
+      showStatus('전송 중...', false);
       try {
         const mediaUrls = [];
         for (const file of selectedFiles) {
@@ -173,7 +289,7 @@
             headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': file.type || 'application/octet-stream' },
             body: file
           });
-          if (!up.ok) throw new Error('泥⑤? ?뚯씪 ?낅줈???ㅽ뙣 (' + up.status + ')');
+          if (!up.ok) throw new Error('첨부 파일 업로드 실패 (' + up.status + ')');
           mediaUrls.push(`${API}/storage/v1/object/public/bug-reports/${path}`);
         }
         const res = await fetch(`${API}/rest/v1/rpc/growstone_submit_bug_report`, {
@@ -181,14 +297,14 @@
           headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p: { nickname: nick, app_version: ver, platform, map_id: mapId, title, body, media_urls: mediaUrls } })
         });
-        if (!res.ok) throw new Error('?쒕낫 ?꾩넚 ?ㅽ뙣 (' + res.status + ')');
+        if (!res.ok) throw new Error('제보 전송 실패 (' + res.status + ')');
         const data = await res.json();
         bodyEl.value = '';
         selectedFiles = [];
         renderChips();
-        showStatus(`${category}(#${data.id})媛 ?묒닔?섏뿀?듬땲?? 媛먯궗?⑸땲??`, false);
+        showStatus(`${category}(#${data.id})가 접수되었습니다! '내 문의 내역' 탭에서 진행 상태를 확인할 수 있습니다.`, false);
       } catch (e) {
-        showStatus(e.message || '?꾩넚 以??ㅻ쪟媛 諛쒖깮?덉뒿?덈떎.', true);
+        showStatus(e.message || '전송 중 오류가 발생했습니다.', true);
       } finally {
         sendBtn.disabled = false;
       }
